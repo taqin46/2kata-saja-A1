@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Quiz: Oxford A1 Categorized Nouns</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ffca28 0%, #eceff1 100%);
+            color: #2c3e50;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Animasi Getar jika Salah Pilihan */
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(4px); }
+            100% { transform: translateX(0); }
+        }
+
+        .shake {
+            animation: shake 0.4s ease-in-out;
+            border-color: #e53e3e !important;
+            background-color: #ffebee !important;
+            color: #c62828 !important;
+            box-shadow: 0 4px 10px rgba(229, 62, 62, 0.2) !important;
+        }
+
+        .quiz-container {
+            background-color: #ffffff;
+            max-width: 500px;
+            width: 100%;
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            border: 2px solid #ffb300;
+        }
+
+        /* Banner Atas */
+        .header-banner {
+            background-color: #ffb300;
+            color: #1d3557;
+            text-align: center;
+            padding: 15px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            border: 3px solid #1d3557;
+            box-shadow: 4px 4px 0px #1d3557;
+        }
+
+        .header-banner h1 {
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .header-banner p {
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        /* Kotak Per Soal */
+        .vocab-box {
+            background: #fffdf3;
+            padding: 15px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            border: 2px solid #ffe082;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .vocab-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #7f8c8d;
+            text-align: center;
+        }
+
+        .vocab-title span {
+            color: #2c3e50;
+            background-color: #fff;
+            padding: 2px 10px;
+            border-radius: 6px;
+            border: 1px solid #ffe082;
+            display: inline-block;
+            margin-top: 4px;
+            font-size: 16px;
+        }
+
+        /* Kotak Dropzone Tempat Menaruh Kata */
+        .vocab-dropzone {
+            width: 160px;
+            height: 45px;
+            border: 2px dashed #b0bec5;
+            background-color: #fafafa;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            font-size: 15px;
+            color: #2c3e50;
+            transition: all 0.2s;
+        }
+
+        /* Jika jawaban benar di dalam dropzone */
+        .vocab-dropzone.correct {
+            background-color: #e8f5e9;
+            border: 2px solid #4caf50;
+            color: #2e7d32;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .vocab-dropzone.wrong-flash {
+            border-color: #e53e3e;
+            background-color: #ffebee;
+        }
+
+        /* Pilihan Kata DI BAWAH SOAL */
+        .vocab-options {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        .draggable-word {
+            font-size: 14px;
+            font-weight: 700;
+            padding: 6px 20px;
+            background-color: #ffffff;
+            border: 2px solid #1d3557;
+            color: #1d3557;
+            border-radius: 10px;
+            cursor: grab;
+            user-select: none;
+            box-shadow: 3px 3px 0px #1d3557;
+            transition: all 0.2s ease;
+        }
+
+        .draggable-word:hover {
+            transform: translateY(-2px);
+            box-shadow: 4px 4px 0px #1d3557;
+        }
+
+        /* Efek menghilang dari list jika benar */
+        .draggable-word.word-hidden {
+            opacity: 0;
+            transform: scale(0);
+            pointer-events: none;
+            width: 0;
+            padding: 0;
+            margin: 0;
+            border: none;
+        }
+
+        /* Navigasi & Tombol */
+        .action-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 700;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-check {
+            background-color: #1d3557;
+            color: white;
+            box-shadow: 0 4px 10px rgba(29, 53, 87, 0.2);
+        }
+        .btn-check:hover { background-color: #112237; }
+
+        .btn-secondary {
+            background-color: #cfd8dc;
+            color: #37474f;
+            border: 2px solid #b0bec5;
+        }
+        .btn-secondary:hover { background-color: #b0bec5; }
+
+        .hidden { display: none !important; }
+
+        #result-box {
+            text-align: center;
+            padding: 20px;
+            border-radius: 16px;
+            background: #e8f5e9;
+            border: 2px solid #a5d6a7;
+            color: #1b5e20;
+            margin-top: 15px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container fade-in" id="main-container">
+        <div class="header-banner">
+            <h1>NOUN MATCH</h1>
+            <p>Drag the correct English word into the box!</p>
+        </div>
+
+        <div id="quiz-content" class="fade-in"></div>
+        
+        <div id="result-box" class="hidden fade-in"></div>
+
+        <div class="action-group">
+            <button class="btn btn-check" id="check-btn">✔️ Periksa Kuis</button>
+            <button class="btn btn-secondary hidden" id="reset-btn">✨ Generate Soal Baru</button>
+        </div>
+    </div>
+
+    <script>
+        // Database Kata Benda (Nouns) Berdasarkan Data Terlampir & Dipasangkan dengan Pengecoh Kategori Sejenis
+        const vocabBank = [
+            // --- Kategori: People & Family ---
+            { category: "People & Family", indo: "Dewasa", correct: "adult", wrong: "child" },
+            { category: "People & Family", indo: "Aktor", correct: "actor", wrong: "actress" },
+            { category: "People & Family", indo: "Aktris", correct: "actress", wrong: "actor" },
+            { category: "People & Family", indo: "Bayi", correct: "baby", wrong: "parent" },
+            { category: "People & Family", indo: "Anak Laki-laki", correct: "boy", wrong: "girl" },
+            { category: "People & Family", indo: "Pacar Laki-laki", correct: "boyfriend", wrong: "brother" },
+            { category: "People & Family", indo: "Saudara Laki-laki", correct: "brother", wrong: "sister" },
+            { category: "People & Family", indo: "Anak-anak", correct: "child", wrong: "adult" },
+            { category: "People & Family", indo: "Keluarga", correct: "family", wrong: "group" },
+            { category: "People & Family", indo: "Ayah", correct: "father", wrong: "mother" },
+            { category: "People & Family", indo: "Teman", correct: "friend", wrong: "neighbour" },
+            { category: "People & Family", indo: "Anak Perempuan", correct: "girl", wrong: "boy" },
+            { category: "People & Family", indo: "Kakek", correct: "grandfather", wrong: "grandmother" },
+            { category: "People & Family", indo: "Nenek", correct: "grandmother", wrong: "grandfather" },
+            { category: "People & Family", indo: "Kakek/Nenek", correct: "grandparent", wrong: "parent" },
+            { category: "People & Family", indo: "Kelompok", correct: "group", wrong: "family" },
+            { category: "People & Family", indo: "Tamu", correct: "guest", wrong: "neighbour" },
+            { category: "People & Family", indo: "Suami", correct: "husband", wrong: "wife" },
+            { category: "People & Family", indo: "Pria", correct: "man", wrong: "woman" },
+            { category: "People & Family", indo: "Ibu", correct: "mother", wrong: "father" },
+            { category: "People & Family", indo: "Mama", correct: "mum", wrong: "baby" },
+            { category: "People & Family", indo: "Nama", correct: "name", wrong: "person" },
+            { category: "People & Family", indo: "Tetangga", correct: "neighbour", wrong: "guest" },
+            { category: "People & Family", indo: "Orang Tua", correct: "parent", wrong: "grandparent" },
+            { category: "People & Family", indo: "Orang", correct: "person", wrong: "group" },
+            { category: "People & Family", indo: "Saudara Perempuan", correct: "sister", wrong: "brother" },
+            { category: "People & Family", indo: "Anak Kandung Laki-laki", correct: "son", wrong: "husband" },
+            { category: "People & Family", indo: "Siswa", correct: "student", wrong: "teacher" },
+            { category: "People & Family", indo: "Guru", correct: "teacher", wrong: "student" },
+            { category: "People & Family", indo: "Istri", correct: "wife", wrong: "husband" },
+            { category: "People & Family", indo: "Wanita", correct: "woman", wrong: "man" },
+
+            // --- Kategori: Food & Drink ---
+            { category: "Food & Drink", indo: "Apel", correct: "apple", wrong: "banana" },
+            { category: "Food & Drink", indo: "Pisang", correct: "banana", wrong: "apple" },
+            { category: "Food & Drink", indo: "Roti", correct: "bread", wrong: "cake" },
+            { category: "Food & Drink", indo: "Sarapan", correct: "breakfast", wrong: "dinner" },
+            { category: "Food & Drink", indo: "Mentega", correct: "butter", wrong: "cheese" },
+            { category: "Food & Drink", indo: "Kue", correct: "cake", wrong: "bread" },
+            { category: "Food & Drink", indo: "Keju", correct: "cheese", wrong: "butter" },
+            { category: "Food & Drink", indo: "Daging Ayam", correct: "chicken", wrong: "meat" },
+            { category: "Food & Drink", indo: "Kopi", correct: "coffee", wrong: "tea" },
+            { category: "Food & Drink", indo: "Makan Malam", correct: "dinner", wrong: "lunch" },
+            { category: "Food & Drink", indo: "Minuman", correct: "drink", wrong: "food" },
+            { category: "Food & Drink", indo: "Telur", correct: "egg", wrong: "fish" },
+            { category: "Food & Drink", indo: "Ikan", correct: "fish", wrong: "chicken" },
+            { category: "Food & Drink", indo: "Makanan", correct: "food", wrong: "drink" },
+            { category: "Food & Drink", indo: "Buah", correct: "fruit", wrong: "apple" },
+            { category: "Food & Drink", indo: "Es Krim", correct: "ice cream", wrong: "cake" },
+            { category: "Food & Drink", indo: "Jus", correct: "juice", wrong: "water" },
+            { category: "Food & Drink", indo: "Makan Siang", correct: "lunch", wrong: "breakfast" },
+            { category: "Food & Drink", indo: "Daging", correct: "meat", wrong: "fish" },
+            { category: "Food & Drink", indo: "Susu", correct: "milk", wrong: "juice" },
+            { category: "Food & Drink", indo: "Garam", correct: "salt", wrong: "sugar" },
+            { category: "Food & Drink", indo: "Gula", correct: "sugar", wrong: "salt" },
+            { category: "Food & Drink", indo: "Teh", correct: "tea", wrong: "coffee" },
+            { category: "Food & Drink", indo: "Air", correct: "water", wrong: "milk" },
+
+            // --- Kategori: Objects & Everyday Items ---
+            { category: "Objects & Everyday Items", indo: "Tas", correct: "bag", wrong: "box" },
+            { category: "Objects & Everyday Items", indo: "Bola", correct: "ball", wrong: "game" },
+            { category: "Objects & Everyday Items", indo: "Sepeda", correct: "bicycle", wrong: "car" },
+            { category: "Objects & Everyday Items", indo: "Sepeda (Singkat)", correct: "bike", wrong: "bicycle" },
+            { category: "Objects & Everyday Items", indo: "Buku", correct: "book", wrong: "dictionary" },
+            { category: "Objects & Everyday Items", indo: "Botol", correct: "bottle", wrong: "cup" },
+            { category: "Objects & Everyday Items", indo: "Kotak", correct: "box", wrong: "bag" },
+            { category: "Objects & Everyday Items", indo: "Kamera", correct: "camera", wrong: "phone" },
+            { category: "Objects & Everyday Items", indo: "Mobil", correct: "car", wrong: "bike" },
+            { category: "Objects & Everyday Items", indo: "Jam Dinding", correct: "clock", wrong: "watch" },
+            { category: "Objects & Everyday Items", indo: "Pakaian", correct: "clothes", wrong: "dress" },
+            { category: "Objects & Everyday Items", indo: "Komputer", correct: "computer", wrong: "laptop" },
+            { category: "Objects & Everyday Items", indo: "Cangkir", correct: "cup", wrong: "bottle" },
+            { category: "Objects & Everyday Items", indo: "Meja Tulis", correct: "desk", wrong: "table" },
+            { category: "Objects & Everyday Items", indo: "Buku Harian", correct: "diary", wrong: "book" },
+            { category: "Objects & Everyday Items", indo: "Kamus", correct: "dictionary", wrong: "book" },
+            { category: "Objects & Everyday Items", indo: "Pintu", correct: "door", wrong: "window" },
+            { category: "Objects & Everyday Items", indo: "Gaun", correct: "dress", wrong: "clothes" },
+            { category: "Objects & Everyday Items", indo: "Surel / Email", correct: "email", wrong: "letter" },
+            { category: "Objects & Everyday Items", indo: "Bunga", correct: "flower", wrong: "present" },
+            { category: "Objects & Everyday Items", indo: "Permainan", correct: "game", wrong: "ball" },
+            { category: "Objects & Everyday Items", indo: "Hadiah", correct: "gift", wrong: "present" },
+            { category: "Objects & Everyday Items", indo: "Kacamata", correct: "glasses", wrong: "ring" },
+            { category: "Objects & Everyday Items", indo: "Gitar", correct: "guitar", wrong: "game" },
+            { category: "Objects & Everyday Items", indo: "Kunci", correct: "key", wrong: "knife" },
+            { category: "Objects & Everyday Items", indo: "Pisau", correct: "knife", wrong: "key" },
+            { category: "Objects & Everyday Items", indo: "Laptop", correct: "laptop", wrong: "computer" },
+            { category: "Objects & Everyday Items", indo: "Surat", correct: "letter", wrong: "email" },
+            { category: "Objects & Everyday Items", indo: "Garis", correct: "line", wrong: "page" },
+            { category: "Objects & Everyday Items", indo: "Peta", correct: "map", wrong: "paper" },
+            { category: "Objects & Everyday Items", indo: "Uang", correct: "money", wrong: "ticket" },
+            { category: "Objects & Everyday Items", indo: "Koran", correct: "newspaper", wrong: "book" },
+            { category: "Objects & Everyday Items", indo: "Halaman", correct: "page", wrong: "line" },
+            { category: "Objects & Everyday Items", indo: "Kertas", correct: "paper", wrong: "map" },
+            { category: "Objects & Everyday Items", indo: "Pena", correct: "pen", wrong: "pencil" },
+            { category: "Objects & Everyday Items", indo: "Pensil", correct: "pencil", wrong: "pen" },
+            { category: "Objects & Everyday Items", indo: "Telepon", correct: "phone", wrong: "camera" },
+            { category: "Objects & Everyday Items", indo: "Foto", correct: "photo", wrong: "picture" },
+            { category: "Objects & Everyday Items", indo: "Gambar", correct: "picture", wrong: "photo" },
+            { category: "Objects & Everyday Items", indo: "Kado / Hadiah", correct: "present", wrong: "gift" },
+            { category: "Objects & Everyday Items", indo: "Cincin", correct: "ring", wrong: "glasses" },
+            { category: "Objects & Everyday Items", indo: "Ruangan", correct: "room", wrong: "house" },
+            { category: "Objects & Everyday Items", indo: "Sekolah", correct: "school", wrong: "shop" },
+            { category: "Objects & Everyday Items", indo: "Toko", correct: "shop", wrong: "school" },
+            { category: "Objects & Everyday Items", stroke: "Meja", correct: "table", wrong: "desk" },
+            { category: "Objects & Everyday Items", indo: "Tiket", correct: "ticket", wrong: "money" },
+            { category: "Objects & Everyday Items", indo: "Kota Kecil", correct: "town", wrong: "school" },
+            { category: "Objects & Everyday Items", indo: "Payung", correct: "umbrella", wrong: "bag" },
+            { category: "Objects & Everyday Items", indo: "Jam Tangan", correct: "watch", wrong: "clock" },
+            { category: "Objects & Everyday Items", indo: "Jendela", correct: "window", wrong: "door" },
+
+            // --- Kategori: Time, Places & Nature ---
+            { category: "Time, Places & Nature", indo: "Siang / Sore", correct: "afternoon", wrong: "evening" },
+            { category: "Time, Places & Nature", indo: "Udara", correct: "air", wrong: "sun" },
+            { category: "Time, Places & Nature", indo: "Bandara", correct: "airport", wrong: "station" },
+            { category: "Time, Places & Nature", indo: "Apartemen", correct: "apartment", wrong: "hotel" },
+            { category: "Time, Places & Nature", indo: "Wilayah / Area", correct: "area", wrong: "place" },
+            { category: "Time, Places & Nature", indo: "Pantai", correct: "beach", wrong: "lake" },
+            { category: "Time, Places & Nature", indo: "Tempat Tidur", correct: "bed", wrong: "bedroom" },
+            { category: "Time, Places & Nature", indo: "Kamar Tidur", correct: "bedroom", wrong: "kitchen" },
+            { category: "Time, Places & Nature", indo: "Halte Bus", correct: "bus stop", wrong: "station" },
+            { category: "Time, Places & Nature", indo: "Kota Besar", correct: "city", wrong: "country" },
+            { category: "Time, Places & Nature", indo: "Negara", correct: "country", wrong: "city" },
+            { category: "Time, Places & Nature", indo: "Tanggal", correct: "date", wrong: "time" },
+            { category: "Time, Places & Nature", indo: "Hari", correct: "day", wrong: "night" },
+            { category: "Time, Places & Nature", indo: "Malam (Petang)", correct: "evening", wrong: "afternoon" },
+            { category: "Time, Places & Nature", indo: "Rumah (Kediaman)", correct: "home", wrong: "apartment" },
+            { category: "Time, Places & Nature", indo: "Rumah Sakit", correct: "hospital", wrong: "hotel" },
+            { category: "Time, Places & Nature", indo: "Hotel", correct: "hotel", wrong: "hospital" },
+            { category: "Time, Places & Nature", indo: "Rumah (Bangunan)", correct: "house", wrong: "apartment" },
+            { category: "Time, Places & Nature", indo: "Juli", correct: "July", wrong: "June" },
+            { category: "Time, Places & Nature", indo: "Juni", correct: "June", wrong: "July" },
+            { category: "Time, Places & Nature", indo: "Dapur", correct: "kitchen", wrong: "bedroom" },
+            { category: "Time, Places & Nature", indo: "Danau", correct: "lake", wrong: "river" },
+            { category: "Time, Places & Nature", indo: "Bulan (Waktu)", correct: "month", wrong: "year" },
+            { category: "Time, Places & Nature", indo: "Pagi", correct: "morning", wrong: "night" },
+            { category: "Time, Places & Nature", indo: "Gunung", correct: "mountain", wrong: "river" },
+            { category: "Time, Places & Nature", indo: "Malam", correct: "night", wrong: "morning" },
+            { category: "Time, Places & Nature", indo: "Taman", correct: "park", wrong: "beach" },
+            { category: "Time, Places & Nature", indo: "Tempat", correct: "place", wrong: "area" },
+            { category: "Time, Places & Nature", indo: "Sungai", correct: "river", wrong: "lake" },
+            { category: "Time, Places & Nature", indo: "Laut", correct: "sea", wrong: "river" },
+            { category: "Time, Places & Nature", indo: "Stasiun", correct: "station", wrong: "bus stop" },
+            { category: "Time, Places & Nature", indo: "Jalan", correct: "street", wrong: "park" },
+            { category: "Time, Places & Nature", indo: "Matahari", correct: "sun", wrong: "air" },
+            { category: "Time, Places & Nature", indo: "Waktu", correct: "time", wrong: "date" },
+            { category: "Time, Places & Nature", indo: "Minggu (Waktu)", correct: "week", wrong: "month" },
+            { category: "Time, Places & Nature", indo: "Dunia", correct: "world", wrong: "country" },
+            { category: "Time, Places & Nature", indo: "Tahun", correct: "year", wrong: "month" }
+        ];
+
+        let selectedQuestions = [];
+        let activeDraggedElement = null;
+
+        const quizContentContainer = document.getElementById('quiz-content');
+        const checkBtn = document.getElementById('check-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const resultBox = document.getElementById('result-box');
+        const mainContainer = document.getElementById('main-container');
+
+        function shuffle(array) {
+            let arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function initQuiz() {
+            checkBtn.classList.remove('hidden');
+            resetBtn.classList.add('hidden');
+            resultBox.classList.add('hidden');
+
+            mainContainer.classList.remove('fade-in');
+            void mainContainer.offsetWidth;
+            mainContainer.classList.add('fade-in');
+
+            // Ambil 5 soal unik secara acak
+            selectedQuestions = shuffle(vocabBank).slice(0, 5);
+            quizContentContainer.innerHTML = '';
+            
+            selectedQuestions.forEach((item, qIndex) => {
+                const options = shuffle([item.correct, item.wrong]);
+
+                const qBox = document.createElement('div');
+                qBox.classList.add('vocab-box');
+                
+                qBox.innerHTML = `
+                    <div class="vocab-title">Kategori: ${item.category}<br><span><b>${item.indo}</b></span></div>
+                    <div class="vocab-dropzone" data-correct="${item.correct}">?</div>
+                    <div class="vocab-options">
+                        <div class="draggable-word" draggable="true" data-word="${options[0]}">${options[0]}</div>
+                        <div class="draggable-word" draggable="true" data-word="${options[1]}">${options[1]}</div>
+                    </div>
+                `;
+
+                quizContentContainer.appendChild(qBox);
+            });
+
+            setupEngine();
+        }
+
+        function setupEngine() {
+            const draggables = document.querySelectorAll('.draggable-word');
+            const dropzones = document.querySelectorAll('.vocab-dropzone');
+
+            draggables.forEach(draggable => {
+                draggable.addEventListener('dragstart', (e) => {
+                    activeDraggedElement = draggable;
+                    e.dataTransfer.setData('text/plain', draggable.dataset.word);
+                });
+            });
+
+            dropzones.forEach(zone => {
+                zone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                });
+
+                zone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    if (zone.classList.contains('correct')) return;
+
+                    const userWord = e.dataTransfer.getData('text/plain');
+                    const correctWord = zone.dataset.correct;
+
+                    if (userWord === correctWord) {
+                        zone.textContent = userWord;
+                        zone.classList.add('correct');
+                        
+                        if (activeDraggedElement) {
+                            activeDraggedElement.classList.add('word-hidden');
+                        }
+                    } else {
+                        if (activeDraggedElement) {
+                            activeDraggedElement.classList.add('shake');
+                            setTimeout(() => {
+                                activeDraggedElement.classList.remove('shake');
+                            }, 400);
+                        }
+
+                        zone.classList.add('wrong-flash');
+                        setTimeout(() => {
+                            zone.classList.remove('wrong-flash');
+                        }, 400);
+                    }
+                });
+            });
+        }
+
+        checkBtn.addEventListener('click', () => {
+            const dropzones = document.querySelectorAll('.vocab-dropzone');
+            const allCorrect = Array.from(dropzones).every(zone => zone.classList.contains('correct'));
+
+            if (!allCorrect) {
+                alert('⚠️ Jawablah seluruh soal kata benda terlebih dahulu dengan benar!');
+                return;
+            }
+
+            resultBox.innerHTML = `🏆 Sempurna! Kamu telah menguasai kelompok kata benda Oxford A1 dengan sangat baik!`;
+            resultBox.classList.remove('hidden');
+
+            checkBtn.classList.add('hidden');
+            resetBtn.classList.remove('hidden');
+        });
+
+        resetBtn.addEventListener('click', () => {
+            initQuiz();
+        });
+
+        initQuiz();
+    </script>
+</body>
+</html>
